@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSwap AI - Decentralized Barter & Skill Exchange</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#090d16',
+                        cardBg: '#131b2e',
+                        accentLilac: '#a78bfa',
+                        accentPink: '#f472b6',
+                        softGray: '#94a3b8'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-card {
+            background: rgba(19, 27, 46, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(167, 139, 250, 0.15);
+        }
+        .glow-effect {
+            box-shadow: 0 0 40px -10px rgba(167, 139, 250, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-darkBg text-white min-h-screen flex flex-col selection:bg-accentLilac selection:text-darkBg">
+
+    <!-- Navbar -->
+    <header class="border-b border-white/10 sticky top-0 z-40 bg-darkBg/80 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-accentLilac to-accentPink flex items-center justify-center font-bold text-lg text-darkBg glow-effect">SS</div>
+                <span class="text-xl font-bold bg-gradient-to-r from-accentLilac to-accentPink bg-clip-text text-transparent">SkillSwap AI</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="glass-card px-4 py-1.5 rounded-full flex items-center space-x-2 text-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-softGray">Time Credits:</span>
+                    <span class="font-bold text-accentLilac" id="userCredits">12.5 TC</span>
+                </div>
+                <button onclick="openModal('postModal')" class="bg-accentLilac text-darkBg font-semibold px-4 py-2 rounded-xl text-sm hover:opacity-90 transition transform hover:scale-105">
+                    + Post Skill
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl mx-auto px-4 py-8 w-full">
+        
+        <!-- Hero Section -->
+        <div class="glass-card rounded-3xl p-8 mb-10 relative overflow-hidden glow-effect">
+            <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-accentLilac/10 rounded-full blur-3xl pointer-events-none"></div>
+            <h1 class="text-3xl md:text-4xl font-extrabold mb-3">Trade Skills, Not Money. <span class="text-accentLilac">Powered by AI.</span></h1>
+            <p class="text-softGray max-w-xl mb-6 text-sm md:text-base">Connect with local peers instantly, swap expertise using Time-Credits, and unlock growth without spending a single rupee.</p>
+            
+            <!-- Search & Filter Bar -->
+            <div class="flex flex-col md:flex-row gap-3">
+                <div class="relative flex-grow">
+                    <input type="text" id="searchInput" onkeyup="filterSkills()" placeholder="Search skills (e.g., Python, UI Design, Video Editing)..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-accentLilac transition">
+                </div>
+                <button onclick="triggerAIMatch()" class="bg-gradient-to-r from-accentLilac to-accentPink text-darkBg font-bold px-6 py-3 rounded-xl text-sm flex items-center justify-center space-x-2 hover:opacity-90 transition">
+                    <span>✨ AI Smart Match</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section Title -->
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold text-white">Available Community Swaps</h2>
+            <span class="text-xs text-softGray" id="totalCount">Showing live items</span>
+        </div>
+
+        <!-- Skill Cards Grid -->
+        <div id="skillsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Dynamic Cards will load here -->
+        </div>
+    </main>
+
+    <!-- Post Skill Modal (Pop-up) -->
+    <div id="postModal" class="fixed inset-0 bg-darkBg/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-3xl p-6 relative border border-accentLilac/30">
+            <button onclick="closeModal('postModal')" class="absolute top-4 right-4 text-softGray hover:text-white">&times;</button>
+            <h3 class="text-xl font-bold mb-4 text-accentLilac">Offer a New Skill or Service</h3>
+            <form id="skillForm" onsubmit="addSkill(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs text-softGray mb-1">Your Name</label>
+                    <input type="text" id="ownerName" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-accentLilac">
+                </div>
+                <div>
+                    <label class="block text-xs text-softGray mb-1">Skill You Offer</label>
+                    <input type="text" id="skillTitle" required placeholder="e.g., Full Stack Development" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-accentLilac">
+                </div>
+                <div>
+                    <label class="block text-xs text-softGray mb-1">Skill You Want in Return</label>
+                    <input type="text" id="skillWant" required placeholder="e.g., UI/UX Wireframing in Figma" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-accentLilac">
+                </div>
+                <div>
+                    <label class="block text-xs text-softGray mb-1">Time Credit Value (per hour)</label>
+                    <input type="number" id="skillCredits" required value="1" min="0.5" step="0.5" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-accentLilac">
+                </div>
+                <button type="submit" class="w-full bg-accentLilac text-darkBg font-bold py-3 rounded-xl hover:opacity-90 transition mt-2">Publish Offer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- AI Match Pop-up Modal -->
+    <div id="aiModal" class="fixed inset-0 bg-darkBg/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-lg rounded-3xl p-6 relative border border-accentPink/30">
+            <button onclick="closeModal('aiModal')" class="absolute top-4 right-4 text-softGray hover:text-white">&times;</button>
+            <div class="flex items-center space-x-2 mb-3">
+                <span class="text-xl">✨</span>
+                <h3 class="text-xl font-bold text-accentPink">AI Synergy Recommendation</h3>
+            </div>
+            <p class="text-sm text-softGray mb-4">Based on your profile activity, our model found an ideal match for your workflow:</p>
+            <div id="aiMatchResult" class="bg-white/5 p-4 rounded-2xl border border-white/10 mb-4 text-sm space-y-2">
+                <!-- AI dynamic output -->
+            </div>
+            <button onclick="closeModal('aiModal')" class="w-full bg-gradient-to-r from-accentLilac to-accentPink text-darkBg font-bold py-2.5 rounded-xl text-sm">Accept & Connect</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-6 text-center text-xs text-softGray">
+        <p>&copy; 2026 SkillSwap AI Platform. Built with aesthetic dark UI & full local interactivity.</p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        let skills = [
+            { id: 1, name: "Zainab Saddique", offer: "React & Tailwind Web UI", want: "Python FastAPI Backend", credits: 2, rating: "4.9" },
+            { id: 2, name: "Ayesha Noor", offer: "Figma UI/UX & Personas", want: "HTML/CSS Templates", credits: 1.5, rating: "4.8" },
+            { id: 3, name: "Hamza Ali", offer: "SQL Database Queries", want: "Video Editing (Premiere)", credits: 1, rating: "4.7" },
+            { id: 4, name: "Bilal Ahmed", offer: "Python Script Automation", want: "Graphic Design / Logo", credits: 2, rating: "5.0" }
+        ];
+
+        function renderSkills(data = skills) {
+            const grid = document.getElementById('skillsGrid');
+            document.getElementById('totalCount').innerText = `Showing ${data.length} active offers`;
+            grid.innerHTML = '';
+            
+            data.forEach(item => {
+                grid.innerHTML += `
+                    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-accentLilac/50 transition duration-300">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-accentLilac/10 text-accentLilac text-xs px-2.5 py-1 rounded-full font-medium">⭐ ${item.rating}</span>
+                                <span class="text-xs text-accentPink font-semibold">${item.credits} Time Credits/hr</span>
+                            </div>
+                            <h3 class="font-bold text-base text-white mb-1">${item.offer}</h3>
+                            <p class="text-xs text-softGray mb-4">Wants in return: <span class="text-white">${item.want}</span></p>
+                        </div>
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+                            <span class="text-xs text-softGray">By <strong class="text-white">${item.name}</strong></span>
+                            <button onclick="requestSwap('${item.offer}')" class="bg-white/10 hover:bg-accentLilac hover:text-darkBg text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">Request Swap</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function addSkill(e) {
+            e.preventDefault();
+            const newEntry = {
+                id: skills.length + 1,
+                name: document.getElementById('ownerName').value,
+                offer: document.getElementById('skillTitle').value,
+                want: document.getElementById('skillWant').value,
+                credits: parseFloat(document.getElementById('skillCredits').value),
+                rating: "New"
+            };
+            skills.unshift(newEntry);
+            renderSkills();
+            closeModal('postModal');
+            document.getElementById('skillForm').reset();
+        }
+
+        function filterSkills() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = skills.filter(s => s.offer.toLowerCase().includes(query) || s.want.toLowerCase().includes(query));
+            renderSkills(filtered);
+        }
+
+        function triggerAIMatch() {
+            const randomPeer = skills[Math.floor(Math.random() * skills.length)];
+            document.getElementById('aiMatchResult').innerHTML = `
+                <p><strong>Matched Peer:</strong> ${randomPeer.name}</p>
+                <p><strong>Proposed Exchange:</strong> You offer <span class="text-accentLilac">Frontend Code</span> &middot; They offer <span class="text-accentPink">${randomPeer.offer}</span></p>
+                <p><strong>Compatibility Score:</strong> <span class="text-emerald-400 font-bold">98.4% Match</span></p>
+            `;
+            openModal('aiModal');
+        }
+
+        function requestSwap(skillName) {
+            alert(`Swap request sent successfully for "${skillName}"! The user has been notified via secure pop-up sync.`);
+        }
+
+        // Initialize grid on load
+        renderSkills();
+    </script>
+</body>
+</html>
